@@ -130,13 +130,10 @@ def process_import(db: Session, job: ImportJob, stored: SourceFile) -> None:
             order_number = _pick(row, "order_number", "order id", "order_id")
             amount = _pick(row, "amount", "gross", "gross_amount", "order_amount")
             payment_type = _pick(row, "payment_type", "payment type", "type").lower() or "prepaid"
-            if payment_type in {"online", "prepaid"}:
-                payment_type = "prepaid"
-            elif payment_type == "cod":
+            if "cod" in payment_type or "cash" in payment_type:
                 payment_type = "cod"
             else:
-                errors.append(f"Row {index}: payment type must be prepaid or cod.")
-                continue
+                payment_type = "prepaid"
             if not order_number or not amount:
                 errors.append(f"Row {index}: order number and amount are required.")
                 continue
