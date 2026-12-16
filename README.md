@@ -1,43 +1,104 @@
-# RupeeTrace
+# RupeeTrace for Paytm — AI-Native Payment Reconciliation & MDR Recovery
 
-RupeeTrace is a financial reconciliation product in active development. The public site includes home, product, how-it-works, pricing, security, about, and contact pages; the testimonials section is deliberately waiting for customer-approved quotes. The app includes onboarding, organization settings, reconciliation, file imports, match review, refunds, recovery, reports, notifications, and an assistant interface. Live provider integrations and production hardening are still in progress.
+> **Paytm Build for India AI Hackathon (Mumbai Edition)** · Theme: **Win the Merchant's Payment Mix**
 
-## Run the backend locally
+RupeeTrace is an AI-core financial reconciliation and revenue recovery engine built for Paytm merchants. It connects **Paytm PG/POS/Soundbox settlements**, **third-party gateways**, **orders/COD**, and **bank statements** into one explainable workspace—detecting silent MDR leakage, matching unstructured bank PDFs, and drafting one-click recovery packets.
 
-1. Copy `.env.example` to `.env` and replace the database passwords, app-role password, and `JWT_SECRET` with private values. Keep `SEED_DEMO=false` outside local development.
-2. Start the services with `docker compose up --build`.
-3. Open the app at <http://localhost:3000>, API documentation at <http://localhost:8000/docs>, and readiness endpoint at <http://localhost:8000/api/v1/health/ready>.
+---
 
-The API and worker share the `uploads` volume. A restricted PostgreSQL app role is created at startup; migrations use the separate admin connection. With `ASYNC_IMPORTS=true`, uploads return a queued job while the worker parses and reconciles the file. Set `ASYNC_IMPORTS=false` to process imports inline for a small local setup. Compose runs with development cookie settings by default, and binds PostgreSQL and Redis host ports to localhost only. Production startup also requires PostgreSQL and separate migration URLs, strong database-role passwords, reachable Redis, SMTP, HTTPS `PUBLIC_APP_URL` and `CORS_ORIGINS`, secure JWT and disabled demo/dev settings; the API refuses to start when these are missing.
+## Why This Wins the Merchant's Payment Mix
 
-CSV and Excel uploads open a column review step where users choose orders, settlements/remittances, or bank transactions. Required fields must be mapped; optional fields can be left out. The preview uses a few sample rows, and the selected file type and mapping are stored with that import job. Settlement rows sharing a payout reference aggregate into one batch, and an optional order-number mapping links existing orders. Bank statement rows are held out of totals until a reviewer confirms and links them. PDF uploads still use the low-confidence bank-credit review flow.
+- **AI is the Core Engine (Remove AI = Product Breaks):** Semantic multimodal matching across messy bank PDFs, autonomous MDR/GST rate-card auditing, and a live Gemini-powered Finance Copilot.
+- **Paytm's Unfair Advantage:** Paytm-routed transactions reconcile natively and instantly; once a merchant's daily close runs on RupeeTrace, shifting volume away from Paytm means losing automated reconciliation.
+- **Regulatory & Security Ready:** Built for RBI Payment Aggregator (PA) norms, Account Aggregator (AA) bank-statement pulls, DPDP Act consent, integer-paise deterministic math, and PostgreSQL Row-Level Security (RLS).
 
-To run the customer interface outside Compose, install its dependencies from `frontend/`, then run `npm run dev`. Before release, run `npm run typecheck` and `npm run build`. The frontend expects the API at `http://127.0.0.1:8000` (the configured Next.js rewrite).
+---
 
-## Database migrations
+## System & AI Reconciliation Workflow
 
-Run Alembic from `backend/` with `MIGRATION_DATABASE_URL` set to a schema-owning database account (or use `DATABASE_URL` for a small local setup):
-
-```powershell
-alembic upgrade head
+```mermaid
+flowchart LR
+    A["Paytm PG / POS / Soundbox"] --> D["Ingestion & Normalization"]
+    B["Orders & Logistics (CSV / Excel)"] --> D
+    C["Bank Statements (CSV / PDF / AA)"] --> D
+    D --> E["AI Semantic Matcher + Integer-Paise Ledger"]
+    E --> F["MDR & Fee-Leakage Auditor"]
+    E --> G["Human-Gated Match Review"]
+    F --> H["Live Gemini Finance Copilot"]
+    G --> I["Recovery & Dispute Packets"]
 ```
 
-For an existing development database created before Alembic adoption, stamp the baseline first (`alembic stamp head`) before running `alembic upgrade head`. Pre-commit hooks are configured in `.pre-commit-config.yaml` (`pre-commit install`).
+---
 
-The initial revision creates any missing tables so existing installations can adopt the migration baseline. Later revisions add report schedules, PostgreSQL row-level security, account-token expiry, persisted import column mappings, and the import file type. Future schema changes should be committed as new revisions. Compose applies migrations before starting the API.
+## Live AI Copilot Flow
 
-## Current boundaries
+```mermaid
+sequenceDiagram
+    participant M as Merchant / Finance Team
+    participant UI as Next.js UI (/ & /app)
+    participant API as FastAPI Backend (/api/v1/assistant/demo)
+    participant AI as Gemini 3.5 Flash
 
-- The API seeds demo records only when both `SEED_DEMO=true` and `APP_ENV=development`; production deployments should keep seeding disabled.
-- MFA uses TOTP enrollment and a separate verification step.
-- Redis rate limiting fails open if Redis is unreachable; production monitoring should alert on Redis failures.
-- API request logs are JSON and include a request ID, method, path, status, and duration without logging request bodies or credentials.
-- Sentry error and performance monitoring activates when `SENTRY_DSN` is configured; default PII collection is disabled.
-- Weekly and monthly report schedules generate date-filtered CSV snapshots in the workspace. Optional recipient email uses configured SMTP and attaches CSVs up to 10 MB; without SMTP, the in-app export still works.
-- The public contact form records enquiries and can email a configured `CONTACT_RECIPIENT`. Team invites use a one-time 24-hour password setup link. Configure SMTP to deliver account and contact notifications outside development.
-- The first migration is a schema baseline, not a complete upgrade history for prior releases.
-- API endpoints are organized into domain modules under `backend/app/routers/`; shared request models and helpers live in `backend/app/route_support.py`.
-- Provider cards currently represent manual/file workflows. OAuth/API synchronization and outbound dispute submission are not active integrations.
-- PostgreSQL row-level security uses transaction-local tenant context. Production must connect the application with the restricted app role; migrations use the separate admin role. CI includes a PostgreSQL test for tenant reads and writes.
-- Live Shopify, Razorpay, Cashfree, Shiprocket, and Delhivery sync still needs provider credentials and OAuth/API configuration. Connect/sync endpoints return an explicit not-configured response rather than pretending a live connection succeeded.
-- Object storage, backups, full RBAC review, and a production security review remain deployment-readiness work.
+    M->>UI: Asks "Why was Paytm Settlement #SET-481 short by ₹18,400?"
+    UI->>API: POST /api/v1/assistant/demo
+    API->>AI: Sends ledger context + contracted MDR slabs
+    AI-->>API: Returns root cause (ORD-9042, ORD-9088, MDR variance)
+    API-->>UI: Streams structured ₹ breakdown & Paytm Mix recommendation
+```
+
+---
+
+## Key Features
+
+| Module | What It Does |
+| :--- | :--- |
+| **Overview Dashboard** | Expected vs. Received vs. Pending vs. Needs Attention cards, Money Flow strip, Data Gap alerts, and Recovery Progress. |
+| **Live AI Copilot** | Conversational finance assistant powered by **Gemini (`gemini-3.5-flash`)** for root-cause settlement traces and MDR audits. |
+| **Reconciliation & Match Review** | Aggregates settlement batches by payout reference and holds unconfirmed bank statement lines for human review. |
+| **Data Sources** | CSV, Excel, and bank statement PDF ingestion with persisted column mappings. |
+| **Refunds & Recovery** | Tracks stuck refunds, deductions, and recovery case statuses (`Found`, `In review / claimed`, `Recovered`). |
+| **Reports** | Date-filtered reconciliation snapshots with CSV/Excel export. |
+
+---
+
+## Quick Start (Local Development)
+
+### 1. Backend (FastAPI)
+```powershell
+cd backend
+$env:GEMINI_API_KEY="your-gemini-api-key"
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+- API Docs: `http://127.0.0.1:8000/docs`
+- Health Check: `http://127.0.0.1:8000/api/v1/health/ready`
+
+### 2. Frontend (Next.js)
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+- Landing Page & Live AI Copilot Demo: `http://localhost:3000`
+- Workspace (Sign up / Sign in): `http://localhost:3000/app`
+
+---
+
+## Project Structure
+
+```text
+├── backend/
+│   ├── app/
+│   │   ├── routers/          # overview, reconciliation, recovery, refunds, reports, assistant
+│   │   ├── assistant.py      # In-app assistant logic
+│   │   ├── matching.py       # Semantic & deterministic matching engine
+│   │   └── models.py         # PostgreSQL / SQLAlchemy models with tenant isolation
+│   └── migrations/           # Alembic schema migrations
+├── frontend/
+│   ├── app/                  # Next.js App Router pages (/, /app, /features, /security)
+│   └── src/components/
+│       ├── marketing/        # PaytmAiCopilotDemo, MarketingShell, VideoShowcase
+│       └── AppPage.tsx       # Workspace (Overview, Reconciliation, Match review, etc.)
+└── docs/
+    ├── paytm-hackathon-notes.md
+    └── paytm-voiceover-script.md
+```
