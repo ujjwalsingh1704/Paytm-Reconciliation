@@ -1,7 +1,5 @@
 # RupeeTrace for Paytm — AI-Native Payment Reconciliation & MDR Recovery
 
-> **Paytm Build for India AI Hackathon (Mumbai Edition)** · Theme: **Win the Merchant's Payment Mix**
-
 RupeeTrace is an AI-core financial reconciliation and revenue recovery engine built for Paytm merchants. It connects **Paytm PG/POS/Soundbox settlements**, **third-party gateways**, **orders/COD**, and **bank statements** into one explainable workspace—detecting silent MDR leakage, matching unstructured bank PDFs, and drafting one-click recovery packets.
 
 ---
