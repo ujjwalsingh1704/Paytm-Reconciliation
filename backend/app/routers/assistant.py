@@ -35,7 +35,42 @@ def assistant_history(
 
 @router.post("/assistant")
 def ask(body: AskIn, ctx: Context = Depends(get_context), db: Session = Depends(get_db)):
+    import os
+    import httpx
     from app.assistant import reply
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key:
+        orders_count = scoped_query(db, Order, ctx.org.id).count()
+        batches_count = scoped_query(db, SettlementBatch, ctx.org.id).count()
+        recovery_count = scoped_query(db, RecoveryCase, ctx.org.id).count()
+        bank_count = scoped_query(db, BankTransaction, ctx.org.id).count()
+        workspace_context = (
+            f"You are RupeeTrace AI Copilot inside the merchant workspace for '{ctx.org.name}'. "
+            f"Live workspace counts: {orders_count} orders, {batches_count} settlement batches, "
+            f"{bank_count} bank transactions, {recovery_count} recovery cases. "
+            "Answer the user's reconciliation question concisely in 3-4 bullet points with actionable next steps."
+        )
+        for model_name in ("gemini-3.5-flash", "gemini-3.5-flash-lite"):
+            try:
+                resp = httpx.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent",
+                    headers={"x-goog-api-key": api_key},
+                    json={
+                        "contents": [
+                            {"role": "user", "parts": [{"text": f"{workspace_context}\n\nQuestion: {body.message}"}]}
+                        ],
+                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 350},
+                    },
+                    timeout=30.0,
+                )
+                if resp.status_code in (404, 429, 500, 502, 503, 504):
+                    continue
+                resp.raise_for_status()
+                text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                return {"answer": text, "mode": "gemini", "model": model_name}
+            except Exception:
+                continue
 
     result = reply(db, ctx.org.id, body.message, body.contextId)
     return result
