@@ -1,0 +1,86 @@
+name: rupeetrace
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: ${DB_DRIVER:-postgresql+psycopg}://${POSTGRES_USER:-rupeetrace}:${POSTGRES_PASSWORD:-rupeetrace}@postgres:5432/${POSTGRES_DB:-rupeetrace}
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_DIR: /app/storage
+    ASYNC_IMPORTS: "1"
+  volumes:
+    - uploads:/app/storage
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rupeetrace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rupeetrace}
+      POSTGRES_DB: ${POSTGRES_DB:-rupeetrace}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rupeetrace} -d ${POSTGRES_DB:-rupeetrace}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: [ "redis-server", "--appendonly", "yes" ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000
+             --proxy-headers --forwarded-allow-ips='*'"
+    ports:
+      - "8000:8000" # remove in production; only `web` should reach the API
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/assistant/suggestions')" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+
+  worker:
+    <<: *backend
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

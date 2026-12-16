@@ -1,0 +1,10 @@
+order_number,order_date,payment_type,amount,provider,courier,awb,payment_id,city,sku,fulfillment
+KV-1001,2026-12-01,prepaid,2499.00,razorpay,,,pay_RZP1001,Pune,Kumkumadi Serum,delivered
+KV-1002,2026-12-01,prepaid,1845.00,razorpay,,,pay_RZP1002,Jaipur,Herbal Hair Oil,delivered
+KV-1003,2026-12-02,prepaid,3250.00,cashfree,,,pay_CF1003,Mumbai,Ayurvedic Gift Box,delivered
+KV-1004,2026-12-02,prepaid,4100.00,cashfree,,,pay_CF1004,Kochi,Saffron Night Cream,delivered
+KV-1005,2026-12-03,cod,1499.00,shopify,delhivery,DLV8841201,,Lucknow,Face Wash Duo,delivered
+KV-1006,2026-12-03,cod,2199.00,shopify,delhivery,DLV8841202,,Indore,Aloe Gel Pack,delivered
+KV-1007,2026-12-04,cod,1799.00,shopify,shiprocket,SR4419001,,Ahmedabad,Neem Cleanser,delivered
+KV-1008,2026-12-04,cod,3599.00,shopify,shiprocket,SR4419002,,Surat,Wellness Kit,delivered
+KV-1009,2026-12-13,prepaid,1899.00,razorpay,,,pay_RZP1009,Bengaluru,Rose Mist,delivered

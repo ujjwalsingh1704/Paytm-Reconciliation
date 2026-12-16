@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rupeetrace
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rupeetrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://rupeetrace_app:app-test-password@localhost:5432/rupeetrace
+      MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/rupeetrace
+      POSTGRES_RLS_TEST_URL: postgresql+psycopg://rupeetrace_app:app-test-password@localhost:5432/rupeetrace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt ruff
+        working-directory: backend
+      - run: ruff check app tests
+        working-directory: backend
+      - name: Create restricted app role
+        run: |
+          python - <<'PY'
+          from sqlalchemy import create_engine, text
+          engine = create_engine("postgresql+psycopg://postgres:postgres@localhost:5432/rupeetrace")
+          with engine.begin() as connection:
+              connection.execute(text("CREATE ROLE rupeetrace_app LOGIN PASSWORD 'app-test-password'"))
+              connection.execute(text("GRANT CONNECT ON DATABASE rupeetrace TO rupeetrace_app"))
+              connection.execute(text("GRANT USAGE ON SCHEMA public TO rupeetrace_app"))
+              connection.execute(text("ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rupeetrace_app"))
+              connection.execute(text("ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO rupeetrace_app"))
+          PY
+        working-directory: backend
+      - run: alembic upgrade head
+        working-directory: backend
+      - run: alembic check
+        working-directory: backend
+      - run: pytest -q
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend

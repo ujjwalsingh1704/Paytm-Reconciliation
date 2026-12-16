@@ -1,0 +1,19 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rs-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e8263" />
+      <stop offset="100%" stop-color="#0d4a37" />
+    </linearGradient>
+    <linearGradient id="rs-thread" x1="5" y1="24" x2="27" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.7" />
+      <stop offset="55%" stop-color="#a7f3d0" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="8.5" fill="url(#rs-bg)" />
+  <rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="#6ee7b7" stroke-opacity="0.24" />
+  <path d="M5.5 24C10 24 11.2 17.5 16 16C20.8 14.5 22 8.5 26.5 8.5" stroke="url(#rs-thread)" stroke-width="1.65" stroke-linecap="round" stroke-opacity="0.88" />
+  <circle cx="5.5" cy="24" r="1.6" fill="#6ee7b7" />
+  <circle cx="26.5" cy="8.5" r="1.9" fill="#fde68a" />
+  <path d="M11 9.5H20.5M11 13.5H20.5M15 9.5C17.2 9.5 18.4 10.8 18.4 12.6C18.4 14.5 16.9 15.9 14.2 15.9H11.8L18.2 22.8" stroke="#FFFFFF" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

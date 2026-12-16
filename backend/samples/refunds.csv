@@ -1,0 +1,6 @@
+refund_code,order_number,provider,payment_type,refund_date,amount,expected_amount,return_status,payment_status,city,courier,note
+RFD-901,KV-1001,razorpay,prepaid,2026-12-05,2499.00,2499.00,received,completed,Pune,,Return verified at warehouse.
+RFD-902,KV-1003,cashfree,prepaid,2026-12-06,1200.00,1200.00,not_received,completed,Mumbai,delhivery,Gateway refunded before return scan.
+RFD-903,KV-1003,cashfree,prepaid,2026-12-07,1200.00,1200.00,not_received,completed,Mumbai,delhivery,Duplicate refund initiated for same order.
+RFD-904,KV-1005,razorpay,prepaid,2026-12-02,1499.00,1499.00,received,pending,Lucknow,delhivery,Return arrived; gateway refund still pending.
+RFD-905,KV-1007,shiprocket,cod,2026-12-08,1400.00,1799.00,received,completed,Ahmedabad,shiprocket,Short refund and COD handling fee not reversed.
