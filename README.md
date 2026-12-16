@@ -52,6 +52,36 @@ Most SMBs don't have the bandwidth to audit every transaction, so this money is 
 3. **Detect**: Surface MDR overcharges, missing credits, and refund delays
 4. **Recover**: Generate and send recovery packets in one click
 
+### Reconciliation & AI Workflow
+
+```mermaid
+flowchart LR
+    A["Paytm PG / POS / Soundbox"] --> D["Ingestion & Normalization"]
+    B["Orders & Logistics (CSV / Excel)"] --> D
+    C["Bank Statements (CSV / PDF / AA)"] --> D
+    D --> E["AI Semantic Matcher + Integer-Paise Ledger"]
+    E --> F["MDR & Fee-Leakage Auditor"]
+    E --> G["Human-Gated Match Review"]
+    F --> H["Live Gemini Finance Copilot"]
+    G --> I["Recovery & Dispute Packets"]
+```
+
+### Live AI Copilot Flow
+
+```mermaid
+sequenceDiagram
+    participant M as Merchant / Finance Team
+    participant UI as Next.js UI (/ & /app)
+    participant API as FastAPI Backend (/api/v1/assistant/demo)
+    participant AI as Gemini 3.5 Flash
+
+    M->>UI: Asks "Why was Paytm Settlement #SET-481 short by ₹18,400?"
+    UI->>API: POST /api/v1/assistant/demo
+    API->>AI: Sends ledger context + contracted MDR slabs
+    AI-->>API: Returns root cause (ORD-9042, ORD-9088, MDR variance)
+    API-->>UI: Streams structured ₹ breakdown & Paytm Mix recommendation
+```
+
 ---
 
 ## Getting Started
