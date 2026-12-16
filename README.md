@@ -6,11 +6,11 @@ RupeeTrace is an AI-core financial reconciliation and revenue recovery engine bu
 
 ---
 
-## Why This Wins the Merchant's Payment Mix
+## Why This Is Important (The Real-World Problem)
 
-- **AI is the Core Engine (Remove AI = Product Breaks):** Semantic multimodal matching across messy bank PDFs, autonomous MDR/GST rate-card auditing, and a live Gemini-powered Finance Copilot.
-- **Paytm's Unfair Advantage:** Paytm-routed transactions reconcile natively and instantly; once a merchant's daily close runs on RupeeTrace, shifting volume away from Paytm means losing automated reconciliation.
-- **Regulatory & Security Ready:** Built for RBI Payment Aggregator (PA) norms, Account Aggregator (AA) bank-statement pulls, DPDP Act consent, integer-paise deterministic math, and PostgreSQL Row-Level Security (RLS).
+- **Multi-Gateway Reality:** Growing Indian D2C brands, omnichannel retailers, and SMBs use **2–3 payment gateways + COD couriers + multiple bank accounts**, so settlements never land in one clean line.
+- **Manual Excel Hell:** Finance teams spend **15–30 hours every week** downloading CSVs and bank PDFs to do manual VLOOKUPs just to close their books.
+- **1–3% of GMV Lost Silently:** Real money gets stuck or lost in **unlinked bank credits, delayed refunds, COD remittance mismatches, and silent MDR overcharges** (e.g., gateways billing at higher fallback slabs)—and most SMBs lack the bandwidth to audit every transaction.
 
 ---
 
