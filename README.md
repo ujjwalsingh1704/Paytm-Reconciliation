@@ -1,102 +1,96 @@
-# RupeeTrace for Paytm — AI-Native Payment Reconciliation & MDR Recovery
+# RupeeTrace for Paytm
+### AI-Native Payment Reconciliation & MDR Recovery
 
-RupeeTrace is an AI-core financial reconciliation and revenue recovery engine built for Paytm merchants. It connects **Paytm PG/POS/Soundbox settlements**, **third-party gateways**, **orders/COD**, and **bank statements** into one explainable workspace—detecting silent MDR leakage, matching unstructured bank PDFs, and drafting one-click recovery packets.
+> Close your books in minutes, not days, and recover the revenue your gateways quietly take.
 
----
+RupeeTrace is an AI-powered reconciliation and revenue-recovery engine built for Paytm merchants. It unifies Paytm PG, POS, and Soundbox settlements, third-party gateways, orders and COD data, and bank statements into a single, explainable workspace.
 
-## Why This Is Important (The Real-World Problem)
+It automatically:
 
-- **Multi-Gateway Reality:** Growing Indian D2C brands, omnichannel retailers, and SMBs use **2–3 payment gateways + COD couriers + multiple bank accounts**, so settlements never land in one clean line.
-- **Manual Excel Hell:** Finance teams spend **15–30 hours every week** downloading CSVs and bank PDFs to do manual VLOOKUPs just to close their books.
-- **1–3% of GMV Lost Silently:** Real money gets stuck or lost in **unlinked bank credits, delayed refunds, COD remittance mismatches, and silent MDR overcharges** (e.g., gateways billing at higher fallback slabs)—and most SMBs lack the bandwidth to audit every transaction.
-
----
-
-## System & AI Reconciliation Workflow
-
-```mermaid
-flowchart LR
-    A["Paytm PG / POS / Soundbox"] --> D["Ingestion & Normalization"]
-    B["Orders & Logistics (CSV / Excel)"] --> D
-    C["Bank Statements (CSV / PDF / AA)"] --> D
-    D --> E["AI Semantic Matcher + Integer-Paise Ledger"]
-    E --> F["MDR & Fee-Leakage Auditor"]
-    E --> G["Human-Gated Match Review"]
-    F --> H["Live Gemini Finance Copilot"]
-    G --> I["Recovery & Dispute Packets"]
-```
+- **Detects silent MDR leakage** by flagging transactions billed above your contracted rate
+- **Matches unstructured bank PDFs** to settlements and orders without manual lookups
+- **Drafts one-click recovery packets** with evidence, ready to send to gateways or banks
 
 ---
 
-## Live AI Copilot Flow
+## The Problem
 
-```mermaid
-sequenceDiagram
-    participant M as Merchant / Finance Team
-    participant UI as Next.js UI (/ & /app)
-    participant API as FastAPI Backend (/api/v1/assistant/demo)
-    participant AI as Gemini 3.5 Flash
+### Settlements never land in one clean line
+Growing D2C brands, omnichannel retailers, and SMBs typically run 2-3 payment gateways, COD courier partners, and multiple bank accounts. Money arrives from many sources, on different schedules, in different formats.
 
-    M->>UI: Asks "Why was Paytm Settlement #SET-481 short by ₹18,400?"
-    UI->>API: POST /api/v1/assistant/demo
-    API->>AI: Sends ledger context + contracted MDR slabs
-    AI-->>API: Returns root cause (ORD-9042, ORD-9088, MDR variance)
-    API-->>UI: Streams structured ₹ breakdown & Paytm Mix recommendation
-```
+### Reconciliation is still manual
+Finance teams spend **15-30 hours every week** downloading CSVs and bank PDFs and stitching them together with VLOOKUPs just to close the books.
+
+### 1-3% of GMV leaks silently
+Revenue is lost or stuck in places that are hard to see:
+
+- Unlinked bank credits
+- Delayed or missing refunds
+- COD remittance mismatches
+- MDR overcharges, such as gateways billing at higher fallback slabs
+
+Most SMBs don't have the bandwidth to audit every transaction, so this money is never recovered.
 
 ---
 
 ## Key Features
 
-| Module | What It Does |
-| :--- | :--- |
-| **Overview Dashboard** | Expected vs. Received vs. Pending vs. Needs Attention cards, Money Flow strip, Data Gap alerts, and Recovery Progress. |
-| **Live AI Copilot** | Conversational finance assistant powered by **Gemini (`gemini-3.5-flash`)** for root-cause settlement traces and MDR audits. |
-| **Reconciliation & Match Review** | Aggregates settlement batches by payout reference and holds unconfirmed bank statement lines for human review. |
-| **Data Sources** | CSV, Excel, and bank statement PDF ingestion with persisted column mappings. |
-| **Refunds & Recovery** | Tracks stuck refunds, deductions, and recovery case statuses (`Found`, `In review / claimed`, `Recovered`). |
-| **Reports** | Date-filtered reconciliation snapshots with CSV/Excel export. |
+| Feature | What it does |
+|---|---|
+| **Unified Reconciliation** | Connects PG, POS, Soundbox, third-party gateways, orders/COD, and bank data |
+| **MDR Leakage Detection** | Compares charged MDR against contracted rates and flags deviations |
+| **Bank PDF Matching** | Extracts and matches credits from unstructured bank statements |
+| **Explainable Results** | Every match and mismatch comes with a clear reason |
+| **Recovery Packets** | Generates ready-to-send dispute documents with supporting evidence |
 
 ---
 
-## Quick Start (Local Development)
+## How It Works
 
-### 1. Backend (FastAPI)
-```powershell
+1. **Ingest**: Pull in settlements, orders, COD remittances, and bank statements
+2. **Match**: Link transactions across sources using AI-assisted matching
+3. **Detect**: Surface MDR overcharges, missing credits, and refund delays
+4. **Recover**: Generate and send recovery packets in one click
+
+---
+
+## Getting Started
+
+```bash
+# Clone the repository
+git clone https://github.com/ujjwalsingh1704/Paytm-Reconciliation.git
+cd Paytm-Reconciliation
+
+# Start Backend (FastAPI)
 cd backend
-$env:GEMINI_API_KEY="your-gemini-api-key"
+pip install -r requirements.txt
 uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-- API Docs: `http://127.0.0.1:8000/docs`
-- Health Check: `http://127.0.0.1:8000/api/v1/health/ready`
 
-### 2. Frontend (Next.js)
-```powershell
-cd frontend
+# Start Frontend (Next.js)
+cd ../frontend
 npm install
 npm run dev
 ```
-- Landing Page & Live AI Copilot Demo: `http://localhost:3000`
-- Workspace (Sign up / Sign in): `http://localhost:3000/app`
 
 ---
 
-## Project Structure
+## Tech Stack
 
-```text
-├── backend/
-│   ├── app/
-│   │   ├── routers/          # overview, reconciliation, recovery, refunds, reports, assistant
-│   │   ├── assistant.py      # In-app assistant logic
-│   │   ├── matching.py       # Semantic & deterministic matching engine
-│   │   └── models.py         # PostgreSQL / SQLAlchemy models with tenant isolation
-│   └── migrations/           # Alembic schema migrations
-├── frontend/
-│   ├── app/                  # Next.js App Router pages (/, /app, /features, /security)
-│   └── src/components/
-│       ├── marketing/        # PaytmAiCopilotDemo, MarketingShell, VideoShowcase
-│       └── AppPage.tsx       # Workspace (Overview, Reconciliation, Match review, etc.)
-└── docs/
-    ├── paytm-hackathon-notes.md
-    └── paytm-voiceover-script.md
-```
+- **Frontend:** Next.js 15, React 19, TypeScript, Tailwind CSS
+- **Backend:** FastAPI, Python, SQLAlchemy, Alembic
+- **AI / Copilot:** Google Gemini (`gemini-3.5-flash`)
+- **Database & Cache:** PostgreSQL (Row-Level Security), Redis
+
+## Roadmap
+
+- [ ] Direct Paytm Merchant Settlement API & Webhook sync
+- [ ] Account Aggregator (AA) automated bank statement ingestion
+- [ ] One-click outbound dispute submission
+
+## Contributing
+
+Contributions are welcome. Please open an issue to discuss major changes before submitting a pull request.
+
+## License
+
+MIT
