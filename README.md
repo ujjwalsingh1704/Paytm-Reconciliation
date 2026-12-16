@@ -33,6 +33,8 @@ Revenue is lost or stuck in places that are hard to see:
 
 Most SMBs don't have the bandwidth to audit every transaction, so this money is never recovered.
 
+> **AI as the wedge:** Using AI to handle messy bank PDFs, fuzzy UTRs, and automated dispute packets is what separates RupeeTrace from legacy Excel-style reconciliation tools.
+
 ---
 
 ## Key Features
